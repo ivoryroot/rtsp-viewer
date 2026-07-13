@@ -1,0 +1,22 @@
+{
+  "fullscreen_text": "rtsp-viewer",
+  "settings": {
+    "auto_start": false,
+    "render_fps": 20,
+    "rtsp_transport": "tcp",
+    "vlc_network_caching_ms": 400,
+    "vlc_disable_audio": true
+  },
+  "feeds": [
+    {
+      "name": "Camera 1",
+      "url": "rtsp://camera.invalid:554/stream1",
+      "hotkey": "F1"
+    },
+    {
+      "name": "Camera 2",
+      "url": "rtsp://camera.invalid:554/stream2",
+      "hotkey": "F2"
+    }
+  ]
+}

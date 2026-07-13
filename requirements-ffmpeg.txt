@@ -1,0 +1,4 @@
+# Tkinter is supplied by the operating system, not pip.
+numpy>=1.23
+opencv-python-headless>=4.8,<5
+Pillow>=9.2

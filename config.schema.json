@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/rtsp-viewer/config.schema.json",
+  "title": "RTSP Viewer configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "fullscreen_text": { "type": "string" },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "auto_start": { "type": "boolean", "default": false },
+        "render_fps": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "rtsp_transport": { "enum": ["tcp", "udp", "auto"] },
+        "vlc_network_caching_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "vlc_disable_audio": { "type": "boolean", "default": true }
+      }
+    },
+    "feeds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "url"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "minLength": 1 },
+          "hotkey": { "type": "string" }
+        }
+      }
+    }
+  },
+  "required": ["feeds"]
+}

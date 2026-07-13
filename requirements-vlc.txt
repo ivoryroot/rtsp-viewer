@@ -1,0 +1,2 @@
+# A matching native libVLC runtime is also required; see README.md.
+python-vlc>=3.0.20123

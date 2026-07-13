@@ -1,0 +1,42 @@
+name: Bug report
+description: Report a reproducible viewer problem without sharing camera secrets
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste a real RTSP URL, username, password, token, or private IP.
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Backend
+      options:
+        - VLC native
+        - VLC external/Snap
+        - OpenCV/FFmpeg
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Hardware and operating system
+      placeholder: Raspberry Pi 5, Raspberry Pi OS 64-bit
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Python, VLC, and OpenCV versions
+  - type: input
+    id: stream
+    attributes:
+      label: Stream characteristics
+      placeholder: H.264, 1920x1080, 15 FPS, TCP (no URL)
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Include reproduction steps and redacted logs.
+    validations:
+      required: true
