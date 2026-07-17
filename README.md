@@ -106,6 +106,7 @@ Example:
   "fullscreen_text": "Camera monitor",
   "settings": {
     "auto_start": false,
+    "fullscreen": false,
     "render_fps": 20,
     "rtsp_transport": "tcp",
     "vlc_network_caching_ms": 400,
@@ -128,6 +129,8 @@ credentials.
 
 `auto_start` defaults to `false`, so a fresh checkout never contacts a camera
 until one is selected. Set it to `true` to start the first feed automatically.
+Set `fullscreen` to `true` to open either viewer in fullscreen mode. `Escape`
+still returns the application to windowed mode.
 
 ## Controls
 

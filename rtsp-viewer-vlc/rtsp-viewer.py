@@ -273,6 +273,7 @@ class RTSPViewer:
         self.streams = config["feeds"]
 
         self.setup_ui()
+        self.set_fullscreen(self.settings["fullscreen"])
         self.root.update_idletasks()
         window_id = self.video_frame.winfo_id()
         windowing_system = str(self.root.tk.call("tk", "windowingsystem"))
@@ -317,17 +318,10 @@ class RTSPViewer:
             (0, 0), window=self.scrollable_frame, anchor="nw"
         )
         self.canvas.configure(yscrollcommand=self.scrollbar.set)
-        self.canvas.bind(
-            "<Configure>",
-            lambda event: self.canvas.itemconfig(
-                self.canvas_window, width=event.width
-            ),
-        )
+        self.canvas.bind("<Configure>", self._resize_sidebar)
         self.scrollable_frame.bind(
             "<Configure>",
-            lambda _event: self.canvas.configure(
-                scrollregion=self.canvas.bbox("all")
-            ),
+            lambda _event: self._update_sidebar_scrollregion(),
         )
         self.canvas.bind_all("<MouseWheel>", self._on_mousewheel)
         self.canvas.bind_all("<Button-4>", self._on_mousewheel_linux)
@@ -351,14 +345,6 @@ class RTSPViewer:
 
         self.control_bar = tk.Frame(self.main_content, bg="#151515", height=35)
         self.control_bar.pack(side="bottom", fill="x")
-        tk.Button(
-            self.control_bar,
-            text="1x1",
-            bg="#2a2a2a",
-            fg="white",
-            relief="flat",
-            padx=12,
-        ).pack(side="left", padx=4, pady=4)
         self.status_label = tk.Label(
             self.control_bar, text="Starting VLC…", bg="#151515", fg="#888"
         )
@@ -431,6 +417,19 @@ class RTSPViewer:
             self.toggle_btn.config(text="◀")
         self.sidebar_visible = not self.sidebar_visible
 
+    def _resize_sidebar(self, event):
+        self.canvas.itemconfig(self.canvas_window, width=event.width)
+        self._update_sidebar_scrollregion()
+
+    def _update_sidebar_scrollregion(self):
+        """Keep short feed lists pinned to the top of the sidebar."""
+        bbox = self.canvas.bbox("all")
+        if bbox is None:
+            return
+        width = max(bbox[2], self.canvas.winfo_width())
+        height = max(bbox[3], self.canvas.winfo_height())
+        self.canvas.configure(scrollregion=(0, 0, width, height))
+
     def _on_mousewheel(self, event):
         if self.sidebar_visible:
             self.canvas.yview_scroll(int(-(event.delta / 120)), "units")
@@ -446,9 +445,12 @@ class RTSPViewer:
             self.exit_fullscreen()
 
     def toggle_fullscreen(self):
-        self.fullscreen = not self.fullscreen
-        self.root.attributes("-fullscreen", self.fullscreen)
-        if self.fullscreen:
+        self.set_fullscreen(not self.fullscreen)
+
+    def set_fullscreen(self, enabled):
+        self.fullscreen = enabled
+        self.root.attributes("-fullscreen", enabled)
+        if enabled:
             self.fullscreen_bar.pack(side="top", fill="x", before=self.video_area)
         else:
             self.fullscreen_bar.pack_forget()
