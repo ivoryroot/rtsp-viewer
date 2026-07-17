@@ -1,4 +1,4 @@
-# RTSP Viewer
+# rtsp-viewer <img src="rtsp-viewer.png" width="100">
 
 A lightweight Tk desktop viewer for RTSP cameras with two interchangeable
 backends and one shared configuration.
