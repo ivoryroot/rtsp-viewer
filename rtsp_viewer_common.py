@@ -19,6 +19,7 @@ USER_CONFIG = (
 
 DEFAULT_SETTINGS = {
     "auto_start": False,
+    "fullscreen": False,
     "render_fps": 20,
     "rtsp_transport": "tcp",
     "vlc_network_caching_ms": 400,
@@ -104,7 +105,7 @@ def load_config(explicit_path: str | Path | None = None) -> tuple[Path, dict]:
     if transport not in {"tcp", "udp", "auto"}:
         raise ConfigError("rtsp_transport must be 'tcp', 'udp', or 'auto'.")
     settings["rtsp_transport"] = transport
-    for key in ("auto_start", "vlc_disable_audio"):
+    for key in ("auto_start", "fullscreen", "vlc_disable_audio"):
         if not isinstance(settings[key], bool):
             raise ConfigError(f"{key} must be true or false.")
 

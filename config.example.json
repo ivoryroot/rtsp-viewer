@@ -2,6 +2,7 @@
   "fullscreen_text": "rtsp-viewer",
   "settings": {
     "auto_start": false,
+    "fullscreen": false,
     "render_fps": 20,
     "rtsp_transport": "tcp",
     "vlc_network_caching_ms": 400,

@@ -21,7 +21,22 @@ class ConfigTests(unittest.TestCase):
         _, config = load_config(path)
         self.assertEqual(config["settings"]["render_fps"], 20)
         self.assertFalse(config["settings"]["auto_start"])
+        self.assertFalse(config["settings"]["fullscreen"])
         self.assertTrue(config["settings"]["vlc_disable_audio"])
+
+    def test_loads_fullscreen_setting(self):
+        path = self.write_config(
+            {"settings": {"fullscreen": True}, "feeds": []}
+        )
+        _, config = load_config(path)
+        self.assertTrue(config["settings"]["fullscreen"])
+
+    def test_rejects_non_boolean_fullscreen_setting(self):
+        path = self.write_config(
+            {"settings": {"fullscreen": "yes"}, "feeds": []}
+        )
+        with self.assertRaisesRegex(ConfigError, "fullscreen must be true or false"):
+            load_config(path)
 
     def test_rejects_duplicate_hotkeys(self):
         path = self.write_config(
