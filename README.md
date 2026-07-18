@@ -3,6 +3,8 @@
 A lightweight Tk desktop viewer for RTSP cameras with two interchangeable
 backends and one shared configuration.
 
+<img src="screenshots/rtsp-viewer-ffmpeg.png" width="500"> <img src="screenshots/rtsp-viewer-vlc.png" width="500">
+
 | Backend | Best for | Trade-offs |
 | --- | --- | --- |
 | VLC (`rtsp-viewer-vlc/rtsp-viewer.py`) | Lowest CPU use, especially on Raspberry Pi and other small systems | 1×1 view; needs a VLC build with camera RTSP support |
