@@ -21,6 +21,7 @@ htmlcov/
 build/
 dist/
 *.egg-info/
+rtsp-viewer-go2rtc/bin/
 
 .idea/
 .vscode/

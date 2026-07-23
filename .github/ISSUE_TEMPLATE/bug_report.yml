@@ -15,6 +15,7 @@ body:
         - VLC native
         - VLC external/Snap
         - OpenCV/FFmpeg
+        - go2rtc
     validations:
       required: true
   - type: input
@@ -27,7 +28,7 @@ body:
   - type: input
     id: versions
     attributes:
-      label: Python, VLC, and OpenCV versions
+      label: Python, VLC, OpenCV, Go, and bridge versions
   - type: input
     id: stream
     attributes:

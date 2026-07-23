@@ -1,0 +1,105 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Verify release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.x"
+          cache-dependency-path: rtsp-viewer-go2rtc/bridge/go.sum
+      - name: Validate Python sources and configuration
+        run: |
+          python -m compileall -q \
+            rtsp_viewer_common.py \
+            rtsp-viewer-ffmpeg \
+            rtsp-viewer-vlc \
+            rtsp-viewer-go2rtc
+          python -m unittest discover -s tests -v
+          python -m pip install -r requirements-dev.txt
+          python -c "import json; from jsonschema import validate; validate(json.load(open('config.example.json')), json.load(open('config.schema.json')))"
+      - name: Validate go2rtc bridge
+        working-directory: rtsp-viewer-go2rtc/bridge
+        run: |
+          go test ./...
+          go vet ./...
+
+  package:
+    name: Package Linux ${{ matrix.goarch }}
+    needs: verify
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        goarch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.x"
+          cache-dependency-path: rtsp-viewer-go2rtc/bridge/go.sum
+
+      - name: Build bridge
+        working-directory: rtsp-viewer-go2rtc/bridge
+        env:
+          CGO_ENABLED: "0"
+          GOOS: linux
+          GOARCH: ${{ matrix.goarch }}
+        run: |
+          go build -trimpath -ldflags="-s -w" \
+            -o "${RUNNER_TEMP}/rtsp-bridge" .
+
+      - name: Assemble release archive
+        env:
+          GOARCH: ${{ matrix.goarch }}
+        run: |
+          package="rtsp-viewer-${GITHUB_REF_NAME}-linux-${GOARCH}"
+          stage="${RUNNER_TEMP}/${package}"
+          mkdir -p "${stage}"
+          git archive HEAD | tar -x -C "${stage}"
+          mkdir -p "${stage}/rtsp-viewer-go2rtc/bin"
+          install -m 0755 "${RUNNER_TEMP}/rtsp-bridge" \
+            "${stage}/rtsp-viewer-go2rtc/bin/rtsp-bridge"
+          mkdir -p dist
+          tar -C "${RUNNER_TEMP}" -czf "dist/${package}.tar.gz" "${package}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-linux-${{ matrix.goarch }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub release
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+      - name: Generate checksums
+        working-directory: dist
+        run: sha256sum *.tar.gz > SHA256SUMS
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --verify-tag \
+            --generate-notes \
+            --title "rtsp-viewer ${GITHUB_REF_NAME}"

@@ -6,7 +6,8 @@
     "render_fps": 20,
     "rtsp_transport": "tcp",
     "vlc_network_caching_ms": 400,
-    "vlc_disable_audio": true
+    "vlc_disable_audio": true,
+    "reconnect_max_seconds": 10
   },
   "feeds": [
     {

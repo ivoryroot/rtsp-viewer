@@ -11,7 +11,9 @@ remove it from Git history.
 
 The external VLC fallback must pass a stream URL as a process argument. On a
 multi-user machine, another local user may be able to see that argument. Prefer
-the native `python-vlc` backend when URLs contain credentials.
+the native VLC, FFmpeg, or go2rtc backend when URLs contain credentials. The
+go2rtc desktop process sends its URL to the bridge over stdin rather than
+placing it in the process argument list.
 
 Please report security-sensitive problems privately to the repository owner
 rather than opening a public issue.

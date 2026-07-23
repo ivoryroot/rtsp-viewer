@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
 
 import argparse
+import os
+from pathlib import Path
+import sys
+import threading
 import tkinter as tk
+
 import cv2
 import numpy as np
 from PIL import Image, ImageTk
-import threading
-import os
 
-from rtsp_viewer_common import ConfigError, load_config
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from rtsp_viewer_common import ConfigError, load_config  # noqa: E402
 
 # ---------------------------------------------------------
 # RTSP / FFMPEG SETTINGS
@@ -121,7 +129,7 @@ class RTSPViewer:
     # ---------------------------------------------------------
     def __init__(self, root, config):
         self.root = root
-        self.root.title("rtsp-viewer")
+        self.root.title("rtsp-viewer-ffmpeg")
         screen_w = root.winfo_screenwidth()
         screen_h = root.winfo_screenheight()
         self.root.geometry(f"{min(1200, screen_w)}x{min(800, screen_h)}")

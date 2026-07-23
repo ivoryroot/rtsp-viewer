@@ -19,7 +19,13 @@
           "minimum": 0,
           "maximum": 10000
         },
-        "vlc_disable_audio": { "type": "boolean", "default": true }
+        "vlc_disable_audio": { "type": "boolean", "default": true },
+        "reconnect_max_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60,
+          "default": 10
+        }
       }
     },
     "feeds": {
