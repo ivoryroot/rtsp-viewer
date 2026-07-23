@@ -23,6 +23,7 @@ class ConfigTests(unittest.TestCase):
         self.assertFalse(config["settings"]["auto_start"])
         self.assertFalse(config["settings"]["fullscreen"])
         self.assertTrue(config["settings"]["vlc_disable_audio"])
+        self.assertEqual(config["settings"]["reconnect_max_seconds"], 10)
 
     def test_loads_fullscreen_setting(self):
         path = self.write_config(
@@ -56,6 +57,13 @@ class ConfigTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ConfigError, "rtsp_transport"):
             load_config(path)
+
+    def test_clamps_reconnect_backoff(self):
+        path = self.write_config(
+            {"settings": {"reconnect_max_seconds": 999}, "feeds": []}
+        )
+        _, config = load_config(path)
+        self.assertEqual(config["settings"]["reconnect_max_seconds"], 60)
 
     def test_rejects_missing_url(self):
         path = self.write_config({"feeds": [{"name": "Broken"}]})

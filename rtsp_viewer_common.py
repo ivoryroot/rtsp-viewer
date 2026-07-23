@@ -1,4 +1,4 @@
-"""Shared configuration and logging helpers for both viewer backends."""
+"""Shared configuration and logging helpers for all viewer backends."""
 
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ DEFAULT_SETTINGS = {
     "rtsp_transport": "tcp",
     "vlc_network_caching_ms": 400,
     "vlc_disable_audio": True,
+    "reconnect_max_seconds": 10,
 }
 
 
@@ -99,8 +100,13 @@ def load_config(explicit_path: str | Path | None = None) -> tuple[Path, dict]:
         settings["vlc_network_caching_ms"] = max(
             0, min(10_000, int(settings["vlc_network_caching_ms"]))
         )
+        settings["reconnect_max_seconds"] = max(
+            1, min(60, int(settings["reconnect_max_seconds"]))
+        )
     except (TypeError, ValueError) as exc:
-        raise ConfigError("FPS and caching settings must be integers.") from exc
+        raise ConfigError(
+            "FPS, caching, and reconnect settings must be integers."
+        ) from exc
     transport = str(settings["rtsp_transport"]).lower()
     if transport not in {"tcp", "udp", "auto"}:
         raise ConfigError("rtsp_transport must be 'tcp', 'udp', or 'auto'.")
